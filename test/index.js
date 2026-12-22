@@ -161,6 +161,16 @@ describe('slackin', () => {
         .end(done);
     });
 
+    it('has no /slack/commands route unless the slash command is configured', done => {
+      const app = slackin({token: 'mytoken', org: 'myorg'});
+
+      request(app)
+        .post('/slack/commands')
+        .send('text=pause')
+        .expect(404)
+        .end(done);
+    });
+
     it('returns success for API mode invite', done => {
       const opts = {
         token: 'mytoken',

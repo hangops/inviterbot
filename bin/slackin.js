@@ -73,6 +73,8 @@ flags.inviteUrl = process.env.SLACK_INVITE_URL;
 flags.inviteUrlSecret = process.env.SLACK_INVITE_URL_SECRET;
 flags.invitesPaused = ['1', 'true', 'yes'].includes((process.env.INVITES_PAUSED || '').toLowerCase());
 flags.cocSource = process.env.SLACKIN_COC_SOURCE;
+flags.slackSigningSecret = process.env.SLACK_SIGNING_SECRET?.trim();
+flags.slackAdminChannel = process.env.SLACK_ADMIN_CHANNEL_ID;
 
 const {port, hostname} = flags;
 slackin(flags).listen(port, hostname, err => {

@@ -86,6 +86,47 @@ describe('invite-link', () => {
       assert.strictEqual(state.url, LINK);
     });
 
+    it('writes a new link as a secret version and uses it at once', async () => {
+      const posts = [];
+      const fetch = async (url, init = {}) => {
+        if (url.startsWith('http://metadata.google.internal/')) {
+          return {ok: true, status: 200, json: async () => ({access_token: 't'})};
+        }
+
+        posts.push({url, init});
+        return {ok: true, status: 200, json: async () => ({})};
+      };
+
+      const link = createInviteLink({secret: SECRET, fetch});
+      await link.set(` ${LINK} `);
+      const state = await link.get();
+
+      assert.strictEqual(posts.length, 1);
+      assert.strictEqual(posts[0].url, `https://secretmanager.googleapis.com/v1/${SECRET}:addVersion`);
+      assert.strictEqual(posts[0].init.method, 'POST');
+      const {payload} = JSON.parse(posts[0].init.body);
+      assert.strictEqual(Buffer.from(payload.data, 'base64').toString('utf8'), LINK);
+      assert.strictEqual(state.url, LINK);
+    });
+
+    it('refuses to write something that is not a Slack invite link', async () => {
+      let calls = 0;
+      const fetch = async () => {
+        calls++;
+        return {ok: true, status: 200, json: async () => ({})};
+      };
+
+      const link = createInviteLink({secret: SECRET, fetch});
+      await assert.rejects(link.set('https://example.com/nope'), /not a https:\/\/join\.slack\.com/);
+      assert.strictEqual(calls, 0);
+    });
+
+    it('cannot write when no secret is configured', async () => {
+      const link = createInviteLink({url: LINK});
+      assert.strictEqual(link.writable, false);
+      await assert.rejects(link.set(LINK), /No invite link secret/);
+    });
+
     it('is paused if the secret was never readable', async () => {
       const {fetch} = fakeFetch([new Error('down')]);
       const state = await createInviteLink({secret: SECRET, fetch}).get();

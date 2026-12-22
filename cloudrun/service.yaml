@@ -50,6 +50,16 @@ spec:
         - name: SLACK_INVITE_URL_SECRET
           value: projects/hangops-jobbot/secrets/inviterbot-invite-url
 
+        # /invite-link slash command. Uncomment after the one-time setup in
+        # DEPLOYMENT.md; the secret must exist before this is applied.
+        # - name: SLACK_ADMIN_CHANNEL_ID
+        #   value: CXXXXXXXX
+        # - name: SLACK_SIGNING_SECRET
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: inviterbot-slack-signing-secret
+        #       key: latest
+
         # Domain blocking
         - name: BLOCKDOMAINS_SLACK_LIST
           value: file:///blockdomains.txt
