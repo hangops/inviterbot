@@ -3,14 +3,30 @@
 var body = document.body
 
 // elements
-var form = body.querySelector('form#invite')
-var channel = form.elements.channel || {}
-var email = form.elements.email
-var coc = form.elements.coc
-var button = body.querySelector('button')
+var form = body.querySelector('form#invite') // absent while invites are paused
+var channel = (form && form.elements.channel) || {}
+var email = form && form.elements.email
+var coc = form && form.elements.coc
+var button = form && form.querySelector('button')
 
 // remove loading state
-button.classList.remove('loading')
+if (button) button.classList.remove('loading')
+
+// The CoC checkbox stays disabled until the CoC text has been scrolled to the end
+var cocText = body.querySelector('.coc-text')
+var cocHint = body.querySelector('.coc-hint')
+function checkCocRead() {
+  if (!coc || !coc.disabled) return
+  if (cocText.scrollTop + cocText.clientHeight >= cocText.scrollHeight - 8) {
+    coc.disabled = false
+    if (cocHint) cocHint.textContent = 'Thanks for reading.'
+    cocText.removeEventListener('scroll', checkCocRead)
+  }
+}
+if (cocText && coc) {
+  cocText.addEventListener('scroll', checkCocRead)
+  checkCocRead() // short enough to need no scrolling
+}
 
 // capture submit
 function submitForm(ev) {
