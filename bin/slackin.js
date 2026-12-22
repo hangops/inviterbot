@@ -70,6 +70,9 @@ flags.redirectFQDN = process.env.SLACKIN_HTTPS_REDIRECT;
 flags.letsencrypt = process.env.SLACKIN_LETSENCRYPT;
 flags.inviteMode = process.env.SLACK_INVITE_MODE;
 flags.inviteUrl = process.env.SLACK_INVITE_URL;
+flags.inviteUrlSecret = process.env.SLACK_INVITE_URL_SECRET;
+flags.invitesPaused = ['1', 'true', 'yes'].includes((process.env.INVITES_PAUSED || '').toLowerCase());
+flags.cocSource = process.env.SLACKIN_COC_SOURCE;
 
 const {port, hostname} = flags;
 slackin(flags).listen(port, hostname, err => {

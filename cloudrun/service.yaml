@@ -38,8 +38,17 @@ spec:
           value: '3000'
         - name: SLACKIN_COC
           value: https://github.com/hangops/code-of-conduct
-        - name: SLACKIN_CSS
-          value: https://signup.hangops.com/css/style.css
+        # Raw Markdown of the CoC, shown in full on the signup page
+        - name: SLACKIN_COC_SOURCE
+          value: https://raw.githubusercontent.com/hangops/code-of-conduct/master/README.md
+
+        # Invites: link mode sends people to a shared invite link, read at
+        # runtime from this secret. Admins change or pause it by adding a
+        # secret version; see DEPLOYMENT.md. INVITES_PAUSED=true overrides it.
+        - name: SLACK_INVITE_MODE
+          value: link
+        - name: SLACK_INVITE_URL_SECRET
+          value: projects/hangops-jobbot/secrets/inviterbot-invite-url
 
         # Domain blocking
         - name: BLOCKDOMAINS_SLACK_LIST

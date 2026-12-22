@@ -29,6 +29,7 @@ describe('slackin', () => {
         token: 'mytoken',
         org: 'myorg',
         inviteMode: 'link', // Use link mode (default)
+        inviteUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456',
       };
 
       const app = slackin(opts);
@@ -39,7 +40,7 @@ describe('slackin', () => {
         .expect('Content-Type', /json/)
         .expect(303, {
           msg: 'Sending you to Slack...',
-          redirectUrl: 'https://myorg.slack.com/',
+          redirectUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456',
         })
         .end(done);
     });
@@ -49,6 +50,7 @@ describe('slackin', () => {
         token: 'mytoken',
         org: 'myorg',
         inviteMode: 'link',
+        inviteUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456',
         blockDomains: '["spam.com","disposable.net"]',
       };
 
@@ -70,6 +72,7 @@ describe('slackin', () => {
         token: 'mytoken',
         org: 'myorg',
         inviteMode: 'link',
+        inviteUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456',
         blockDomains: 'spam.com\ndisposable.net',
       };
 
@@ -91,6 +94,7 @@ describe('slackin', () => {
         token: 'mytoken',
         org: 'myorg',
         inviteMode: 'link',
+        inviteUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456',
         blockDomains: '["spam.com"]',
       };
 
@@ -102,8 +106,58 @@ describe('slackin', () => {
         .expect('Content-Type', /json/)
         .expect(303, {
           msg: 'Sending you to Slack...',
-          redirectUrl: 'https://myorg.slack.com/',
+          redirectUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456',
         })
+        .end(done);
+    });
+
+    it('refuses invites in link mode when no invite link is set', done => {
+      const app = slackin({token: 'mytoken', org: 'myorg', inviteMode: 'link'});
+
+      request(app)
+        .post('/invite')
+        .send({email: 'foo@example.com'})
+        .expect('Content-Type', /json/)
+        .expect(503, {msg: 'Invites are paused right now. Please try again later.'})
+        .end(done);
+    });
+
+    it('refuses invites when INVITES_PAUSED is set, even with a link', done => {
+      const app = slackin({
+        token: 'mytoken', org: 'myorg', inviteMode: 'link', inviteUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456', invitesPaused: true,
+      });
+
+      request(app)
+        .post('/invite')
+        .send({email: 'foo@example.com'})
+        .expect(503)
+        .end(done);
+    });
+
+    it('refuses invites when the invite link source says paused', done => {
+      const app = slackin({
+        token: 'mytoken',
+        org: 'myorg',
+        inviteMode: 'link',
+        inviteLink: {get: async () => ({url: null, paused: true})},
+      });
+
+      request(app)
+        .post('/invite')
+        .send({email: 'foo@example.com'})
+        .expect(503)
+        .end(done);
+    });
+
+    it('still requires the CoC to be ticked', done => {
+      const app = slackin({
+        token: 'mytoken', org: 'myorg', inviteMode: 'link', inviteUrl: 'https://join.slack.com/t/myorg/shared_invite/zt-abc123-DEF456', coc: 'https://example.com/coc',
+      });
+
+      request(app)
+        .post('/invite')
+        .send({email: 'foo@example.com'})
+        .expect(400, {msg: 'Agreement to CoC is mandatory'})
         .end(done);
     });
 

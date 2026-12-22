@@ -124,6 +124,54 @@ body {
   }
 }
 
+.coc-text {
+  max-height: 22rem;
+  overflow-y: auto;
+  margin: 1.5rem 0 0;
+  padding: .5rem 1.5rem;
+  border: 1px solid rgba(128, 128, 128, .5);
+  border-radius: 4px;
+  text-align: left;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: inherit;
+
+  a {
+    color: inherit;
+  }
+
+  h3,
+  h4,
+  h5 {
+    margin: 1.2rem 0 .4rem;
+  }
+
+  p,
+  li {
+    font-size: 1.3rem;
+    margin: .4rem 0;
+  }
+
+  ul {
+    padding-left: 2rem;
+  }
+}
+
+.coc-hint {
+  font-size: 1.1rem;
+  margin: .5rem 0 0;
+  opacity: .7;
+}
+
+.coc label:has(input:disabled) {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.paused {
+  font-weight: bold;
+}
+
 html.iframe {
   .coc {
     font-size: 1.1rem;

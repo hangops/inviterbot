@@ -48,38 +48,45 @@ html(lang='en', class=`${large ? 'large' : ''}${iframe ? 'iframe' : ''} theme-${
       else
         p.status #[strong.total= total] users are registered so far.
 
-      form#invite
+      if paused
+        p.paused Invites are paused right now. Please try again later, or ask someone already in #{name} to invite you.
+      else
+        form#invite
 
-        if channels
-          if channels.length > 1
-            select.form-item(name='channel')
-              each channel in channels
-                option(value=channel, text=channel)
+          if channels
+            if channels.length > 1
+              select.form-item(name='channel')
+                each channel in channels
+                  option(value=channel, text=channel)
+            else
+              input(type='hidden', name='channel', value=channels[0])
+
+          if iframe
+            input.form-item(type='email', name='email', placeholder='you@yourdomain.com', required)
           else
-            input(type='hidden', name='channel', value=channels[0])
+            input.form-item(type='email', name='email', placeholder='you@yourdomain.com', autofocus, required)
 
-        if iframe
-          input.form-item(type='email', name='email', placeholder='you@yourdomain.com', required)
-        else
-          input.form-item(type='email', name='email', placeholder='you@yourdomain.com', autofocus, required)
+          if recaptcha.sitekey
+            if recaptcha.invisible
+              div#h-captcha.g-recaptcha(
+                data-sitekey=recaptcha.sitekey,
+                data-callback='invisibleCallback',
+                data-size='invisible')
+            else
+              br
+              div.g-recaptcha(data-sitekey=recaptcha.sitekey, data-theme=theme.recaptcha)
 
-        if recaptcha.sitekey
-          if recaptcha.invisible
-            div#h-captcha.g-recaptcha(
-              data-sitekey=recaptcha.sitekey,
-              data-callback='invisibleCallback',
-              data-size='invisible')
-          else
-            br
-            div.g-recaptcha(data-sitekey=recaptcha.sitekey, data-theme=theme.recaptcha)
+          if coc
+            if cocHtml
+              .coc-text(tabindex='0', aria-label='Code of Conduct')
+                != cocHtml
+              p.coc-hint Scroll to the end of the Code of Conduct to continue.
+            .coc
+              label
+                input(type='checkbox', name='coc', value='1', required, disabled=Boolean(cocHtml))
+                | I have read and agree to the #[a(href=coc, rel='noopener', target='_blank') Code of Conduct].
 
-        if coc
-          .coc
-            label
-              input(type='checkbox', name='coc', value='1', required)
-              | I agree to the #[a(href=coc, rel='noopener', target='_blank') Code of Conduct].
-
-        button.loading Get my Invite
+          button.loading Get my Invite
 
       p.signin or #[a(href=`https://${org}.slack.com/`, target='_top') sign in].
 
